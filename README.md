@@ -31,9 +31,12 @@ rewrite.
 ```
 /api/scan.js          Coinbase scanner (Vercel serverless function)
 /api/execute.js       Execution adapter — SAFE STUB in v1, never trades live
-/index.html           Dashboard UI (served at /)
-/public/paper-bot.js  Browser strategy + paper trade engine (also at /paper-bot.js)
+/public/index.html    Dashboard UI (served at /)
+/public/paper-bot.js  Browser strategy + paper trade engine (served at /paper-bot.js)
 /tests/               Browser-based engine test suite (not deployed-critical)
+
+(Vercel serves the `public/` directory at the site root, and `/api/*` as
+serverless functions. That's why index.html lives in public/.)
 /package.json
 /vercel.json
 /README.md

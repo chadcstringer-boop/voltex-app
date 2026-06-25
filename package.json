@@ -1,0 +1,9 @@
+{
+  "name": "voltex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VOLTEX — personal Coinbase market scanner + paper trading dashboard. Paper trading only; no live orders.",
+  "engines": {
+    "node": ">=18"
+  }
+}

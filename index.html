@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VOLTEX">
+<meta name="theme-color" content="#080a0f">
+<title>VOLTEX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080a0f;--surface:#0d1219;--card:#111a24;--border:#1a2535;
+  --accent:#00ff88;--red:#ff3355;--amber:#ffaa00;--blue:#00aaff;--purple:#aa66ff;
+  --text:#c8dce8;--muted:#3a5060;
+  --font:'Rajdhani',sans-serif;--mono:'Share Tech Mono',monospace;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font)}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.statusbar{padding-top:var(--st);background:var(--bg)}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.logo{font-size:22px;font-weight:700;letter-spacing:4px;color:var(--accent);text-shadow:0 0 16px rgba(0,255,136,.5)}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.pill{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:3px;letter-spacing:1px}
+.pill-paper{background:rgba(0,170,255,.12);border:1px solid rgba(0,170,255,.3);color:var(--blue)}
+.pill-live{background:rgba(255,51,85,.12);border:1px solid rgba(255,51,85,.3);color:var(--red)}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(20px + var(--sb))}
+.hero{padding:16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.hero-label{font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:600}
+.hero-pnl{font-family:var(--mono);font-size:40px;line-height:1;margin-top:4px}
+.up{color:var(--accent)}.down{color:var(--red)}.flat{color:var(--muted)}
+.hero-sub{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:12px;border-radius:6px;overflow:hidden}
+.stat{background:var(--card);padding:8px 6px;text-align:center}
+.stat-l{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.stat-v{font-family:var(--mono);font-size:14px;font-weight:700}
+.controls{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{font-family:var(--font);font-weight:700;font-size:14px;padding:13px;border-radius:9px;border:none;cursor:pointer;letter-spacing:1px;text-align:center}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.35}
+.btn-start{background:var(--accent);color:var(--bg)}
+.btn-stop{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn-scan{background:rgba(0,170,255,.12);border:1px solid rgba(0,170,255,.3);color:var(--blue)}
+.btn-close{background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.3);color:var(--amber)}
+.btn-wide{grid-column:1/-1}
+.sec{padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.sec-t{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.sec-a{font-size:11px;color:var(--accent);cursor:pointer;padding:3px 8px;border:1px solid rgba(0,255,136,.2);border-radius:4px;background:rgba(0,255,136,.06)}
+.list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.row-pos{border-left:3px solid var(--accent)}
+.row-pos.short{border-left-color:var(--purple)}
+.row-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.sym{font-size:17px;font-weight:700;letter-spacing:.5px}
+.sub{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:1px}
+.chg{font-family:var(--mono);font-size:18px;font-weight:700;text-align:right}
+.px{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;margin-top:1px}
+.tag{display:inline-block;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:1px}
+.tag-long{background:rgba(0,255,136,.14);color:var(--accent)}
+.tag-short{background:rgba(170,102,255,.14);color:var(--purple)}
+.tag-no{background:rgba(58,80,96,.25);color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.m{background:var(--surface);border-radius:5px;padding:5px 7px}
+.m-l{font-size:8px;letter-spacing:1px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.m-v{font-family:var(--mono);font-size:12px;font-weight:700;margin-top:1px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.lv{background:var(--surface);border-radius:5px;padding:5px 7px}
+.lv-l{font-size:8px;letter-spacing:1px;color:var(--muted);font-weight:600}
+.lv-v{font-family:var(--mono);font-size:11px;margin-top:1px}
+.lv-stop{color:var(--red)}.lv-tp{color:var(--accent)}.lv-entry{color:var(--blue)}
+.trade-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border)}
+.t-pnl{font-family:var(--mono);font-size:16px;font-weight:700}
+.t-reason{font-size:9px;letter-spacing:.5px;color:var(--muted);margin-top:2px;text-transform:uppercase}
+.empty{text-align:center;padding:30px 20px;color:var(--muted)}
+.empty-i{font-size:36px;opacity:.3;display:block;margin-bottom:8px}
+.toast{position:fixed;top:calc(var(--st) + 64px);left:16px;right:16px;padding:12px 16px;border-radius:8px;font-size:13px;font-family:var(--mono);z-index:99;transform:translateY(-16px);opacity:0;transition:.25s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-ok{background:rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.3);color:var(--accent)}
+.toast-err{background:rgba(255,51,85,.15);border:1px solid rgba(255,51,85,.3);color:var(--red)}
+.toast-info{background:rgba(0,170,255,.15);border:1px solid rgba(0,170,255,.3);color:var(--blue)}
+.cfg{padding:12px 16px}
+.cfg input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;border-radius:8px;outline:none}
+.cfg input:focus{border-color:var(--blue)}
+.cfg-row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 14px;margin-bottom:8px}
+.cfg-k{font-size:13px;font-weight:600}
+.cfg-v{font-family:var(--mono);font-size:13px;color:var(--blue)}
+.toggle{position:relative;width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;transition:.2s}
+.toggle.on{background:var(--purple)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+.toggle.on::after{transform:translateX(20px)}
+.banner{margin:12px 16px;background:rgba(255,170,0,.07);border:1px solid rgba(255,170,0,.25);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--amber);line-height:1.5}
+.nav{display:flex;background:var(--surface);border-top:1px solid var(--border);padding-bottom:var(--sb)}
+.nav-t{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 4px;cursor:pointer;position:relative}
+.nav-t.active::before{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--accent)}
+.nav-i{font-size:19px;margin-bottom:2px}
+.nav-l{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.nav-t.active .nav-l{color:var(--accent)}
+.view{display:none}.view.active{display:block}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar"></div>
+  <div class="header">
+    <div class="logo">VOLTEX</div>
+    <div class="hdr-right">
+      <span class="pill pill-paper" id="modePill">● PAPER</span>
+    </div>
+  </div>
+
+  <div class="content" id="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="v-home">
+      <div class="hero">
+        <div class="hero-label">PAPER PROFIT / LOSS (after fees)</div>
+        <div class="hero-pnl flat" id="heroPnl">$0.00</div>
+        <div class="hero-sub" id="heroSub">No trades yet · bot stopped</div>
+        <div class="statgrid">
+          <div class="stat"><div class="stat-l">Win Rate</div><div class="stat-v" id="sWin">—</div></div>
+          <div class="stat"><div class="stat-l">Trades</div><div class="stat-v" id="sTrades">0</div></div>
+          <div class="stat"><div class="stat-l">Open</div><div class="stat-v" id="sOpen">0</div></div>
+          <div class="stat"><div class="stat-l">Fees</div><div class="stat-v" id="sFees">$0</div></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-start" id="btnStart" onclick="onStart()">▶ START BOT</button>
+        <button class="btn btn-stop" id="btnStop" onclick="onStop()" disabled>■ STOP</button>
+        <button class="btn btn-scan" id="btnScan" onclick="onScan()">⟳ SCAN NOW</button>
+        <button class="btn btn-close" onclick="onCloseAll()">✕ CLOSE ALL</button>
+      </div>
+
+      <div class="banner" id="killBanner" style="display:none">⚠ Daily kill switch tripped — bot halted until tomorrow.</div>
+
+      <div class="sec"><div class="sec-t">Open Positions</div></div>
+      <div class="list" id="openList"><div class="empty"><span class="empty-i">📭</span>No open positions</div></div>
+
+      <div class="sec"><div class="sec-t">Recent Closed Trades</div><div class="sec-a" onclick="showTab('trades')">All</div></div>
+      <div id="recentClosed"><div class="empty"><span class="empty-i">📋</span>No closed trades yet</div></div>
+    </div>
+
+    <!-- SCANNER -->
+    <div class="view" id="v-scan">
+      <div class="sec"><div class="sec-t">Market Scanner</div><div class="sec-a" id="scanBtn2" onclick="onScan()">⟳ Scan</div></div>
+      <div class="banner" style="background:rgba(0,170,255,.06);border-color:rgba(0,170,255,.2);color:var(--blue)">
+        Coins are classified <b>LONG</b> (strong & breaking up), <b>SHORT</b> (overextended & failing), or <b>NO TRADE</b> (messy). The bot only acts on LONG unless you enable shorts in Settings.
+      </div>
+      <div class="list" id="scanList"><div class="empty"><span class="empty-i">📡</span>Tap Scan to load live Coinbase data</div></div>
+    </div>
+
+    <!-- TRADES -->
+    <div class="view" id="v-trades">
+      <div class="sec"><div class="sec-t">Trade Stats</div></div>
+      <div class="cfg">
+        <div class="cfg-row"><span class="cfg-k">Average Win</span><span class="cfg-v up" id="stAvgWin">$0.00</span></div>
+        <div class="cfg-row"><span class="cfg-k">Average Loss</span><span class="cfg-v down" id="stAvgLoss">$0.00</span></div>
+        <div class="cfg-row"><span class="cfg-k">Best Coin</span><span class="cfg-v" id="stBest">—</span></div>
+        <div class="cfg-row"><span class="cfg-k">Worst Coin</span><span class="cfg-v" id="stWorst">—</span></div>
+        <div class="cfg-row"><span class="cfg-k">Worst Losing Streak</span><span class="cfg-v" id="stStreak">0</span></div>
+        <div class="cfg-row"><span class="cfg-k">Total Fees Paid</span><span class="cfg-v" id="stFees">$0.00</span></div>
+      </div>
+      <div class="sec"><div class="sec-t">Closed Trade Log</div></div>
+      <div id="closedList"><div class="empty"><span class="empty-i">📋</span>No closed trades yet</div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="v-settings">
+      <div class="sec"><div class="sec-t">Proxy / Data Source</div></div>
+      <div class="cfg">
+        <input id="proxyInput" type="text" placeholder="https://your-app.vercel.app/api/scan" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;font-family:var(--mono)">Paste your deployed /api/scan URL, then tap Save.</div>
+        <button class="btn btn-scan" style="width:100%;margin-top:10px" onclick="saveProxy()">SAVE URL</button>
+      </div>
+
+      <div class="sec"><div class="sec-t">Strategy Rules</div></div>
+      <div class="cfg">
+        <div class="cfg-row"><span class="cfg-k">Max Position</span><span class="cfg-v" id="rPos">$25</span></div>
+        <div class="cfg-row"><span class="cfg-k">Max Open Trades</span><span class="cfg-v" id="rOpen">1</span></div>
+        <div class="cfg-row"><span class="cfg-k">Stop Loss</span><span class="cfg-v down" id="rStop">1.5%</span></div>
+        <div class="cfg-row"><span class="cfg-k">Take Profit</span><span class="cfg-v up" id="rTp">3.0%</span></div>
+        <div class="cfg-row"><span class="cfg-k">Time Stop</span><span class="cfg-v" id="rTime">20 min</span></div>
+        <div class="cfg-row"><span class="cfg-k">Daily Loss Limit</span><span class="cfg-v down" id="rDaily">$5</span></div>
+        <div class="cfg-row"><span class="cfg-k">Fees (per side)</span><span class="cfg-v" id="rFee">0.6%</span></div>
+        <div class="cfg-row"><span class="cfg-k">Slippage</span><span class="cfg-v" id="rSlip">0.1%</span></div>
+        <div class="cfg-row">
+          <span class="cfg-k">Enable Shorts <span style="color:var(--muted);font-size:11px">(riskier)</span></span>
+          <div class="toggle" id="shortToggle" onclick="toggleShorts()"></div>
+        </div>
+      </div>
+
+      <div class="sec"><div class="sec-t">Live Readiness Gate</div><div class="cfg-v" id="lrStatus" style="color:var(--muted)">—</div></div>
+      <div class="cfg">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-family:var(--mono)">All three must pass before live trading is even allowed. This is the bar for risking real money.</div>
+        <div class="cfg-row"><span class="cfg-k">Closed Trades</span><span class="cfg-v" id="lrTrades">—</span></div>
+        <div class="cfg-row"><span class="cfg-k">Win Rate</span><span class="cfg-v" id="lrWin">—</span></div>
+        <div class="cfg-row"><span class="cfg-k">Net P/L (after fees)</span><span class="cfg-v" id="lrPnl">—</span></div>
+      </div>
+
+      <div class="banner">
+        ⚠ <b>Paper trading only.</b> No Coinbase keys, no live orders. Live execution is intentionally not built yet — it comes only after this proves profitable after fees, spread, and slippage.
+      </div>
+
+      <div class="sec"><div class="sec-t">Danger Zone</div></div>
+      <div class="cfg">
+        <button class="btn btn-stop" style="width:100%" onclick="onReset()">RESET ALL PAPER HISTORY</button>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <div class="nav-t active" id="t-home" onclick="showTab('home')"><div class="nav-i">⚡</div><div class="nav-l">Home</div></div>
+    <div class="nav-t" id="t-scan" onclick="showTab('scan')"><div class="nav-i">📡</div><div class="nav-l">Scan</div></div>
+    <div class="nav-t" id="t-trades" onclick="showTab('trades')"><div class="nav-i">📊</div><div class="nav-l">Trades</div></div>
+    <div class="nav-t" id="t-settings" onclick="showTab('settings')"><div class="nav-i">⚙</div><div class="nav-l">Rules</div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/public/paper-bot.js"></script>
+<script>
+// ── Config / state ──
+let PROXY_URL = localStorage.getItem('voltex_proxy_url') || '';
+let lastCoins = [];
+let bot = new VoltexPaperBot();
+let loopTimer = null;
+
+function fmt(n){ const v = Number(n)||0; return (v<0?'-$':'$')+Math.abs(v).toFixed(2); }
+function fmtPrice(p){ if(!p) return '—'; if(p<0.00001) return '$'+p.toFixed(8); if(p<0.01) return '$'+p.toFixed(6); if(p<1) return '$'+p.toFixed(4); if(p<100) return '$'+p.toFixed(3); return '$'+p.toFixed(2); }
+
+let toastT;
+function toast(msg,type='info'){ const e=document.getElementById('toast'); e.textContent=msg; e.className='toast toast-'+type+' show'; clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('show'),3200); }
+
+// ── Scanner ──
+async function fetchScan(){
+  if(!PROXY_URL){ toast('Set your proxy URL in Rules first','err'); return null; }
+  try{
+    const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000));
+    const r = await Promise.race([fetch(PROXY_URL),timeout]);
+    if(!r.ok){ toast('Scan failed: HTTP '+r.status,'err'); return null; }
+    const d = await r.json();
+    if(!d.ok || !Array.isArray(d.coins)){ toast('Scan returned no data','err'); return null; }
+    return d;
+  }catch(e){ toast('Scan failed: '+e.message,'err'); return null; }
+}
+
+async function onScan(){
+  const b1=document.getElementById('btnScan'), b2=document.getElementById('scanBtn2');
+  if(b1){b1.disabled=true; b1.innerHTML='<span class="spinner"></span> SCANNING';}
+  if(b2){b2.innerHTML='<span class="spinner"></span>';}
+  const d = await fetchScan();
+  if(b1){b1.disabled=false; b1.innerHTML='⟳ SCAN NOW';}
+  if(b2){b2.innerHTML='⟳ Scan';}
+  if(d){
+    lastCoins = d.coins;
+    const longs = d.coins.filter(c=>c.classification==='LONG').length;
+    toast(`Live: ${d.count} coins · ${longs} LONG setups`+(d.failedCount?` · ${d.failedCount} failed`:''),'ok');
+    renderScan();
+    render();
+  }
+}
+
+// ── Bot controls ──
+function onStart(){
+  if(!PROXY_URL){ toast('Set your proxy URL in Rules first','err'); showTab('settings'); return; }
+  const res = bot.start();
+  toast(res.msg, res.ok?'ok':'err');
+  if(res.ok){
+    if(lastCoins.length) bot.tick(lastCoins);
+    startLoop();
+  }
+  render();
+}
+function onStop(){ bot.stop(); stopLoop(); toast('Bot stopped','info'); render(); }
+function onCloseAll(){
+  const pm={}; lastCoins.forEach(c=>pm[c.symbol]=c.price);
+  const res=bot.closeAll(pm); toast(res.msg,'info'); render();
+}
+function onReset(){
+  if(!confirm('Erase all paper trades and stats? This cannot be undone.')) return;
+  bot.resetAll(); stopLoop(); toast('History cleared','info'); render();
+}
+
+function startLoop(){
+  stopLoop();
+  loopTimer = setInterval(async ()=>{
+    const d = await fetchScan();
+    if(d){ lastCoins=d.coins; bot.tick(lastCoins); renderScan(); }
+    render();
+  }, 60000); // re-scan + manage every 60s
+}
+function stopLoop(){ if(loopTimer){ clearInterval(loopTimer); loopTimer=null; } }
+
+// ── Settings ──
+function saveProxy(){
+  const v=document.getElementById('proxyInput').value.trim();
+  if(!v){ toast('Enter a URL first','err'); return; }
+  PROXY_URL=v; localStorage.setItem('voltex_proxy_url',v);
+  toast('Proxy URL saved','ok');
+}
+function toggleShorts(){
+  const on = !bot.rules.shortsEnabled;
+  bot.updateRules({ shortsEnabled: on });
+  document.getElementById('shortToggle').classList.toggle('on',on);
+  toast(on?'Shorts ENABLED (paper only)':'Shorts disabled', on?'info':'ok');
+}
+
+// ── Rendering ──
+function render(){
+  const s = bot.summary();
+
+  // hero
+  const pnlEl=document.getElementById('heroPnl');
+  pnlEl.textContent=fmt(s.realizedPnl);
+  pnlEl.className='hero-pnl '+(s.realizedPnl>0?'up':s.realizedPnl<0?'down':'flat');
+  document.getElementById('heroSub').textContent =
+    `${s.totalTrades} trades · today ${fmt(s.dailyRealized)} · ${s.running?'running':'stopped'}`;
+
+  document.getElementById('sWin').textContent = s.totalTrades?s.winRate+'%':'—';
+  document.getElementById('sTrades').textContent = s.totalTrades;
+  document.getElementById('sOpen').textContent = s.openPositions.length;
+  document.getElementById('sFees').textContent = '$'+s.totalFeesPaid.toFixed(1);
+
+  // buttons
+  document.getElementById('btnStart').disabled = s.running || s.killed;
+  document.getElementById('btnStop').disabled = !s.running;
+  document.getElementById('killBanner').style.display = s.killed?'block':'none';
+
+  // mode pill stays paper always
+  // open positions
+  const ol=document.getElementById('openList');
+  if(!s.openPositions.length){ ol.innerHTML='<div class="empty"><span class="empty-i">📭</span>No open positions</div>'; }
+  else{ ol.innerHTML=s.openPositions.map(posCard).join(''); }
+
+  // recent closed (home)
+  const rc=document.getElementById('recentClosed');
+  if(!s.closedTrades.length){ rc.innerHTML='<div class="empty"><span class="empty-i">📋</span>No closed trades yet</div>'; }
+  else{ rc.innerHTML=s.closedTrades.slice(0,5).map(tradeRow).join(''); }
+
+  // trades tab
+  document.getElementById('stAvgWin').textContent=fmt(s.avgWin);
+  document.getElementById('stAvgLoss').textContent=fmt(s.avgLoss);
+  document.getElementById('stBest').textContent=s.bestCoin||'—';
+  document.getElementById('stWorst').textContent=s.worstCoin||'—';
+  document.getElementById('stStreak').textContent=s.worstLosingStreak;
+  document.getElementById('stFees').textContent=fmt(s.totalFeesPaid);
+  const cl=document.getElementById('closedList');
+  if(!s.closedTrades.length){ cl.innerHTML='<div class="empty"><span class="empty-i">📋</span>No closed trades yet</div>'; }
+  else{ cl.innerHTML=s.closedTrades.map(tradeRow).join(''); }
+
+  // rules display
+  const r=bot.rules;
+  document.getElementById('rPos').textContent='$'+r.maxPositionUsd;
+  document.getElementById('rOpen').textContent=r.maxOpenTrades;
+  document.getElementById('rStop').textContent=r.stopLossPct+'%';
+  document.getElementById('rTp').textContent=r.takeProfitPct+'%';
+  document.getElementById('rTime').textContent=r.timeStopMinutes+' min';
+  document.getElementById('rDaily').textContent='$'+r.dailyMaxLossUsd;
+  document.getElementById('rFee').textContent=r.feePctPerSide+'%';
+  document.getElementById('rSlip').textContent=r.slippagePct+'%';
+  document.getElementById('shortToggle').classList.toggle('on',r.shortsEnabled);
+
+  // live readiness gate
+  const lr = s.liveReadiness;
+  if(lr){
+    const c = lr.checks;
+    const mark = ok => ok ? '✓ ' : '✗ ';
+    const col = ok => ok ? 'var(--accent)' : 'var(--red)';
+    const set = (id,ok,txt) => { const e=document.getElementById(id); e.textContent=mark(ok)+txt; e.style.color=col(ok); };
+    set('lrTrades', c.trades.ok,  `${c.trades.value} / ${c.trades.need}`);
+    set('lrWin',    c.winRate.ok, `${c.winRate.value}% / ${c.winRate.need}%`);
+    set('lrPnl',    c.netPnl.ok,  `${fmt(c.netPnl.value)} / >${fmt(c.netPnl.need)}`);
+    const st=document.getElementById('lrStatus');
+    st.textContent = lr.passed ? 'READY (paper)' : 'NOT READY';
+    st.style.color = lr.passed ? 'var(--accent)' : 'var(--muted)';
+  }
+}
+
+function posCard(p){
+  const live = (lastCoins.find(c=>c.symbol===p.symbol)||{}).price || p.markPrice;
+  const upl = p.direction==='LONG' ? (live-p.entryPrice)/p.entryPrice*100 : (p.entryPrice-live)/p.entryPrice*100;
+  const cls = p.direction==='SHORT'?'row-pos short':'row-pos';
+  return `<div class="row ${cls}">
+    <div class="row-top">
+      <div><div class="sym">${p.symbol.replace('-USD','')} <span class="tag ${p.direction==='LONG'?'tag-long':'tag-short'}">${p.direction}</span></div>
+        <div class="sub">size $${p.sizeUsd} · held ${heldMin(p.openedAt)}m</div></div>
+      <div><div class="chg ${upl>=0?'up':'down'}">${upl>=0?'+':''}${upl.toFixed(2)}%</div>
+        <div class="px">${fmtPrice(live)}</div></div>
+    </div>
+    <div class="levels">
+      <div class="lv"><div class="lv-l">ENTRY</div><div class="lv-v lv-entry">${fmtPrice(p.entryPrice)}</div></div>
+      <div class="lv"><div class="lv-l">STOP</div><div class="lv-v lv-stop">${fmtPrice(p.stopPrice)}</div></div>
+      <div class="lv"><div class="lv-l">TARGET</div><div class="lv-v lv-tp">${fmtPrice(p.tpPrice)}</div></div>
+    </div>
+  </div>`;
+}
+
+function tradeRow(t){
+  return `<div class="trade-row">
+    <div><div class="sym" style="font-size:15px">${t.symbol.replace('-USD','')} <span class="tag ${t.direction==='LONG'?'tag-long':'tag-short'}" style="font-size:8px">${t.direction}</span></div>
+      <div class="t-reason">${t.reason.replace('_',' ')} · ${fmtPrice(t.entryPrice)}→${fmtPrice(t.exitPrice)}</div></div>
+    <div style="text-align:right"><div class="t-pnl ${t.pnl>=0?'up':'down'}">${t.pnl>=0?'+':''}${fmt(t.pnl)}</div>
+      <div class="t-reason">${new Date(t.closedAt).toLocaleTimeString()}</div></div>
+  </div>`;
+}
+
+function renderScan(){
+  const el=document.getElementById('scanList');
+  if(!lastCoins.length){ el.innerHTML='<div class="empty"><span class="empty-i">📡</span>Tap Scan to load live Coinbase data</div>'; return; }
+  el.innerHTML=lastCoins.map(coinCard).join('');
+}
+function coinCard(c){
+  const tag = c.classification==='LONG'?'tag-long':c.classification==='SHORT'?'tag-short':'tag-no';
+  const tagTxt = c.classification==='NO_TRADE'?'NO TRADE':c.classification;
+  return `<div class="row">
+    <div class="row-top">
+      <div><div class="sym">${c.symbol.replace('-USD','')} <span class="tag ${tag}">${tagTxt}</span></div>
+        <div class="sub">${c.classReason}</div></div>
+      <div><div class="chg ${c.change24h>=0?'up':'down'}">${c.change24h>=0?'+':''}${c.change24h.toFixed(1)}%</div>
+        <div class="px">${fmtPrice(c.price)}</div></div>
+    </div>
+    <div class="metrics">
+      <div class="m"><div class="m-l">Vol</div><div class="m-v" style="color:var(--blue)">${c.volume>=1e6?'$'+(c.volume/1e6).toFixed(1)+'M':'$'+(c.volume/1e3).toFixed(0)+'K'}</div></div>
+      <div class="m"><div class="m-l">RelVol</div><div class="m-v" style="color:${c.relVol>=2?'var(--accent)':'var(--amber)'}">${c.relVol.toFixed(1)}×</div></div>
+      <div class="m"><div class="m-l">Spread</div><div class="m-v" style="color:${c.spread>1?'var(--red)':'var(--muted)'}">${c.spread.toFixed(2)}%</div></div>
+      <div class="m"><div class="m-l">Mom</div><div class="m-v">${c.momentum.toFixed(0)}</div></div>
+    </div>
+  </div>`;
+}
+
+function heldMin(iso){ return Math.floor((Date.now()-new Date(iso).getTime())/60000); }
+
+function showTab(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+name).classList.add('active');
+  document.querySelectorAll('.nav-t').forEach(t=>t.classList.remove('active'));
+  document.getElementById('t-'+name).classList.add('active');
+  document.getElementById('main').scrollTop=0;
+}
+
+// ── Init ──
+if(PROXY_URL) document.getElementById('proxyInput').value=PROXY_URL;
+// resume loop if bot was running
+if(bot.state.running && !bot.state.killed) startLoop();
+render();
+// refresh open-position marks periodically
+setInterval(render, 8000);
+</script>
+</body>
+</html>

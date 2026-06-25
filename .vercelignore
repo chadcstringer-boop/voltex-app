@@ -1,0 +1,3 @@
+# Local dev / test only — not needed in production
+.claude/
+tests/

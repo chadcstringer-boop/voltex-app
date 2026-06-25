@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($root=\"C:\\\\Users\\\\chadc\\\\OneDrive\\\\Desktop\\\\voltex-app\"; Get-ChildItem -Recurse -File $root | ForEach-Object { \"{0,8}  {1}\" -f $_.Length, \\($_.FullName.Substring\\($root.Length+1\\)\\) })",
+      "PowerShell($c = Get-Command node -ErrorAction SilentlyContinue; if \\($c\\) { \"node at: \" + $c.Source; & node --version } else { \"node NOT on PATH\" }; $n = Get-Command npx -ErrorAction SilentlyContinue; if \\($n\\) { \"npx at: \" + $n.Source } else { \"npx NOT on PATH\" })",
+      "PowerShell(try { $v = & python --version 2>&1; \"python says: $v\" } catch { \"python failed: $_\" })"
+    ]
+  }
+}

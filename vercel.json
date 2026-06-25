@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/scan.js": {
+      "maxDuration": 15
+    },
+    "api/execute.js": {
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    { "source": "/paper-bot.js", "destination": "/public/paper-bot.js" }
+  ]
+}

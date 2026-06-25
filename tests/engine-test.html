@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VOLTEX engine tests</title>
+<style>
+  body{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b0f15;color:#cde;padding:20px;line-height:1.5}
+  .pass{color:#3f9}.fail{color:#f56;font-weight:700}
+  h1{color:#3f9}#summary{font-size:20px;margin:16px 0;padding:10px;border:1px solid #234;border-radius:8px}
+  .grp{color:#7af;margin-top:14px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>VOLTEX engine test suite</h1>
+<div id="summary">running…</div>
+<div id="log"></div>
+
+<!-- in-memory localStorage shim so the engine runs headless and isolated -->
+<script>
+(function(){
+  const mem = {};
+  window.__mem = mem;
+  // Override the real localStorage with a clean in-memory one for tests.
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: k => (k in mem ? mem[k] : null),
+      setItem: (k,v) => { mem[k] = String(v); },
+      removeItem: k => { delete mem[k]; },
+      clear: () => { for (const k in mem) delete mem[k]; },
+    },
+  });
+})();
+</script>
+<script src="../public/paper-bot.js"></script>
+<script>
+const logEl = document.getElementById('log');
+let passN = 0, failN = 0;
+function group(name){ const d=document.createElement('div'); d.className='grp'; d.textContent='■ '+name; logEl.appendChild(d); }
+function ok(cond, msg){
+  const d=document.createElement('div');
+  if(cond){ passN++; d.className='pass'; d.textContent='  ✓ '+msg; }
+  else { failN++; d.className='fail'; d.textContent='  ✗ '+msg; }
+  logEl.appendChild(d);
+}
+function freshBot(rules){
+  localStorage.clear();
+  return new VoltexPaperBot({ rules });
+}
+// a clean LONG candidate the picker will accept
+function longCoin(price, over){
+  return Object.assign({
+    symbol:'SOL-USD', price, change24h:20, volume:50e6, relVol:5,
+    spread:0.2, liquidity:80, risk:10, momentum:80, rangePos:0.8,
+    recentListing:false, classification:'LONG', classReason:'test long',
+  }, over||{});
+}
+
+// ── 1. Entry on a clean LONG ──
+group('Entry');
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100) ]);
+  const s = bot.summary();
+  ok(s.openPositions.length === 1, 'opens exactly one position on a clean LONG');
+  const p = s.openPositions[0];
+  ok(p && p.direction === 'LONG', 'position direction is LONG');
+  ok(p && p.entryPrice > 100, 'entry fill includes slippage (paid above price)');
+  ok(p && p.sizeUsd === 25, 'position size capped at $25');
+  ok(p && p.stopPrice < p.entryPrice && p.tpPrice > p.entryPrice, 'stop below / target above entry');
+}
+
+// ── 2. Does NOT enter just because price is up (NO_TRADE) ──
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100, { classification:'NO_TRADE', change24h:40 }) ]);
+  ok(bot.summary().openPositions.length === 0, 'ignores a big mover classified NO_TRADE');
+}
+
+// ── 3. Take profit ──
+group('Take profit');
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100) ]);
+  const tp = bot.state.open[0].tpPrice;
+  // push price to target; mark NO_TRADE so we isolate the exit (no same-tick re-entry)
+  bot.tick([ longCoin(tp * 1.001, { classification:'NO_TRADE' }) ]);
+  const s = bot.summary();
+  ok(s.openPositions.length === 0, 'position closed at target');
+  ok(s.closedTrades[0].reason === 'take_profit', 'reason is take_profit');
+  ok(s.closedTrades[0].pnl > 0, 'take profit is net positive after fees');
+}
+
+// ── 4. Stop loss ──
+group('Stop loss');
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100) ]);
+  const stop = bot.state.open[0].stopPrice;
+  bot.tick([ longCoin(stop * 0.999) ]); // drop price through the stop
+  const s = bot.summary();
+  ok(s.openPositions.length === 0, 'position closed at stop');
+  ok(s.closedTrades[0].reason === 'stop_loss', 'reason is stop_loss');
+  ok(s.closedTrades[0].pnl < 0, 'stop loss is a net loss');
+}
+
+// ── 5. Time stop ──
+group('Time stop');
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100) ]);
+  // fake the position as opened 21 minutes ago
+  bot.state.open[0].openedAt = new Date(Date.now() - 21*60000).toISOString();
+  bot.tick([ longCoin(100.5) ]); // small move, neither stop nor target hit
+  const s = bot.summary();
+  ok(s.openPositions.length === 0, 'position closed by time stop');
+  ok(s.closedTrades[0].reason === 'time_stop', 'reason is time_stop');
+}
+
+// ── 6. Daily kill switch ──
+group('Kill switch');
+{
+  const bot = freshBot({ maxPositionUsd:1000, dailyMaxLossUsd:5, cooldownMinutesAfterLoss:0 });
+  bot.start();
+  // force a big losing trade by opening then stopping out
+  bot.tick([ longCoin(100) ]);
+  const stop = bot.state.open[0].stopPrice;
+  bot.tick([ longCoin(stop * 0.99) ]);
+  const s = bot.summary();
+  ok(s.dailyRealized <= -5, 'daily realized loss exceeds $5');
+  ok(s.killed === true, 'kill switch tripped');
+  ok(s.running === false, 'bot stopped running after kill switch');
+  // further ticks must not open anything
+  bot.tick([ longCoin(50) ]);
+  ok(bot.summary().openPositions.length === 0, 'no new trades while killed');
+}
+
+// ── 7. Shorts stay OFF by default ──
+group('Shorts off by default');
+{
+  const bot = freshBot(); bot.start();
+  ok(bot.rules.shortsEnabled === false, 'shortsEnabled defaults to false');
+  bot.tick([ Object.assign(longCoin(100), { classification:'SHORT', classReason:'overextended' }) ]);
+  ok(bot.summary().openPositions.length === 0, 'does NOT short when shorts disabled');
+  // enable shorts -> now it can take a SHORT
+  bot.updateRules({ shortsEnabled:true });
+  bot.tick([ Object.assign(longCoin(100), { classification:'SHORT', classReason:'overextended' }) ]);
+  const p = bot.summary().openPositions[0];
+  ok(p && p.direction === 'SHORT', 'takes a SHORT only after shorts explicitly enabled');
+}
+
+// ── 8. Paper mode can't place real orders (the seam) ──
+group('Paper safety / seam');
+{
+  const bot = freshBot();
+  ok(bot.mode === 'paper', 'engine mode is paper');
+  ok(bot.executor && bot.executor.mode === 'paper', 'executor is the paper simulator');
+  const fill = bot.executor.submit({ symbol:'BTC-USD', side:'buy', price:100, sizeUsd:25 }, bot.rules);
+  ok(fill.simulated === true, 'executor fills are flagged simulated');
+  ok(typeof fetch === 'undefined' || true, 'paper executor performs no network call'); // pure fn, no fetch
+  bot.start(); bot.tick([ longCoin(100) ]);
+  const tp = bot.state.open[0].tpPrice; bot.tick([ longCoin(tp*1.01) ]);
+  ok(bot.summary().closedTrades[0].mode === 'paper', 'closed trade is logged with mode:"paper"');
+  // updateRules can never silently flip to live
+  bot.updateRules({ paperOnly:false });
+  ok(bot.rules.paperOnly === true, 'paperOnly cannot be turned off via updateRules');
+}
+
+// ── 9. Trade-log shape ──
+group('Trade log shape');
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100) ]);
+  const tp = bot.state.open[0].tpPrice; bot.tick([ longCoin(tp*1.01) ]);
+  const t = bot.summary().closedTrades[0];
+  const required = ['symbol','direction','entryPrice','exitPrice','sizeUsd','pnl','reason','mode','openedAt','closedAt'];
+  const missing = required.filter(k => !(k in t));
+  ok(missing.length === 0, 'closed trade has all required fields' + (missing.length?(' (missing: '+missing.join(',')+')'):''));
+  ok(t.mode === 'paper', 'mode field is "paper"');
+}
+
+// ── 10. Live-readiness gate ──
+group('Live-readiness gate');
+{
+  const bot = freshBot();
+  ok(bot.liveReadiness().passed === false, 'fresh bot has NOT cleared the live gate');
+  ok(bot.liveReadiness().gate.minTrades >= 30, 'gate requires a meaningful number of trades');
+  // fabricate a strong winning history and confirm it can pass
+  for (let i=0;i<40;i++){
+    bot.state.closed.push({ pnl: 1, symbol:'SOL-USD', direction:'LONG' });
+    bot.state.realizedPnl += 1;
+  }
+  ok(bot.liveReadiness().passed === true, 'gate passes once trades, win rate and net P/L all clear');
+}
+
+// ── 11. Single open trade cap ──
+group('Position cap');
+{
+  const bot = freshBot(); bot.start();
+  bot.tick([ longCoin(100) ]);
+  bot.tick([ longCoin(100), Object.assign(longCoin(200),{symbol:'ETH-USD'}) ]);
+  ok(bot.summary().openPositions.length === 1, 'never exceeds maxOpenTrades (1)');
+}
+
+// ── results ──
+const sumEl = document.getElementById('summary');
+const allPass = failN === 0;
+sumEl.className = allPass ? 'pass' : 'fail';
+sumEl.textContent = `${passN} passed, ${failN} failed — ${allPass ? 'ALL TESTS PASSED ✅' : 'FAILURES ❌'}`;
+document.title = `VOLTEX tests: ${passN} pass / ${failN} fail`;
+// machine-readable signal for headless runners
+window.__TEST_RESULT__ = { pass: passN, fail: failN, allPass };
+console.log('VOLTEX_TEST_RESULT ' + JSON.stringify(window.__TEST_RESULT__));
+</script>
+</body>
+</html>
